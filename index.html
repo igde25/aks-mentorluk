@@ -57,7 +57,7 @@ body{
   transform:translateX(-130%);animation:sheen 7s ease-in-out infinite;
 }
 @keyframes sheen{0%,62%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
-.top-in{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+.top-in{display:flex;flex-direction:column;align-items:flex-start;gap:10px;position:relative;z-index:1}
 .brand{display:flex;align-items:center;gap:14px;min-width:0}
 .brand-mark{font-size:36px;line-height:1;filter:drop-shadow(0 4px 12px rgba(212,175,55,.4))}
 #brandLogo{width:54px;height:54px;flex:none;border-radius:50%;object-fit:cover;border:2px solid rgba(212,175,55,.75);box-shadow:0 6px 18px -6px rgba(30,40,80,.45),0 0 0 4px rgba(212,175,55,.16)}
@@ -70,27 +70,26 @@ body{
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 .brand-txt p{margin:5px 0 0;font-size:12.5px;color:var(--muted);letter-spacing:.03em}
-.logo-btn{
-  margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;
-  border:1px solid var(--line);background:#fff;color:var(--gold-deep);
-  font-size:18px;cursor:pointer;transition:.2s;font-family:inherit;
-  box-shadow:0 3px 10px -6px rgba(30,40,80,.4);
-}
-.logo-btn:hover{border-color:var(--line-gold);box-shadow:0 0 0 5px rgba(212,175,55,.16);transform:translateY(-2px)}
 
 /* ---------- GERİ SAYIM ---------- */
-.cd-wrap{display:flex;gap:8px;flex-wrap:wrap}
+.cd-wrap{display:flex;gap:6px;flex-wrap:wrap}
 .cd{
-  display:flex;flex-direction:column;align-items:center;gap:2px;
-  border:1px solid rgba(212,175,55,.5);border-radius:14px;
+  display:flex;flex-direction:row;align-items:baseline;gap:6px;
+  border:1px solid rgba(212,175,55,.5);border-radius:999px;
   background:linear-gradient(180deg,#fffdf6,#fdf8e9);color:var(--ink);
-  padding:7px 14px;cursor:pointer;font-family:inherit;transition:.18s;
-  box-shadow:0 4px 14px -10px rgba(25,35,70,.5);min-width:122px;
+  padding:5px 11px;cursor:pointer;font-family:inherit;transition:.18s;
+  box-shadow:0 4px 14px -10px rgba(25,35,70,.5);
 }
-.cd:hover{transform:translateY(-2px);border-color:rgba(212,175,55,.95);box-shadow:0 12px 22px -14px rgba(212,175,55,.9)}
-.cd-tag{font-size:8.5px;font-weight:900;letter-spacing:.14em;color:var(--gold-deep);white-space:nowrap}
-.cd-time{font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
-.cd-date{font-size:9.5px;color:var(--muted);white-space:nowrap}
+.cd:hover{transform:translateY(-1px);border-color:rgba(212,175,55,.95);box-shadow:0 12px 22px -14px rgba(212,175,55,.9)}
+.cd-tag{font-size:8px;font-weight:900;letter-spacing:.1em;color:var(--gold-deep);white-space:nowrap}
+.cd-time{font-size:12px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.cd-date{display:none;font-size:9.5px;color:var(--muted);white-space:nowrap}
+@media(min-width:720px){
+  .cd{flex-direction:column;align-items:center;gap:2px;border-radius:14px;padding:7px 14px;min-width:122px}
+  .cd-tag{font-size:8.5px;letter-spacing:.14em}
+  .cd-time{font-size:14px}
+  .cd-date{display:block}
+}
 
 /* ---------- TARİH AYAR PENCERESİ ---------- */
 .modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(22,28,46,.45);backdrop-filter:blur(6px);padding:16px}
@@ -282,8 +281,6 @@ select option{background:#fff;color:var(--ink)}
         <span class="cd-date" id="cdLgsDate"></span>
       </button>
     </div>
-    <button type="button" class="logo-btn" id="logoBtn" title="Logo yükle" aria-label="Logo yükle">🖼️</button>
-    <input type="file" id="logoFile" accept="image/*" hidden>
   </div>
 </header>
 
@@ -381,8 +378,8 @@ const PRESETS = {
   ]},
   /* BRANŞ DENEMESİ — öğrenci ders seçer, her dersin kendi soru sayısı, 5 şık */
   brans: { label:'Branş', sub:'Tek ders · 5 şık', opts:5,
-    branches:[['Türkçe',40], ['Matematik',40], ['Sosyal',25], ['Fen Bilimleri',20],
-              ['Edebiyat',40], ['Sosyal-2',40], ['Fen B-2',40]]
+    branches:[['Türkçe',40], ['Matematik',40], ['Sosyal Bilimleri',25], ['Fen Bilimleri',20],
+              ['Edebiyat',40], ['Sosyal Bilimleri-2',40], ['Fen Bilimleri-2',40]]
   },
   /* ARA SINIF — 5 şık (A-E) sabit */
   ara: { label:'Ara Sınıf', sub:'30+30+30+30 · 5 şık', opts:5, subjects:[
@@ -421,57 +418,19 @@ const LOGO_EMBEDDED = $('#brandLogo').getAttribute('src') || '';
 function applyLogo(){
   let d = null;
   try{ d = localStorage.getItem('aksLogo'); }catch(e){}
-  const img = $('#brandLogo'), mark = $('#brandMark'), btn = $('#logoBtn');
+  const img = $('#brandLogo'), mark = $('#brandMark');
   const src = d || LOGO_EMBEDDED;
   if(src){
     if(img.getAttribute('src') !== src) img.src = src;
     img.hidden = false; mark.hidden = true;
-    btn.title = d ? 'Logoyu kaldır' : 'Logo değiştir';
-    btn.setAttribute('aria-label', btn.title);
   }else{
     img.hidden = true; mark.hidden = false;
-    btn.title = 'Logo yükle'; btn.setAttribute('aria-label','Logo yükle');
   }
 }
 /* Logo yüklenemezse rozete düş */
 $('#brandLogo').addEventListener('error', () => {
   $('#brandLogo').hidden = true;
   $('#brandMark').hidden = false;
-});
-$('#logoBtn').addEventListener('click', () => {
-  let d = null;
-  try{ d = localStorage.getItem('aksLogo'); }catch(e){}
-  if(d){
-    if(confirm('Yüklenen logo kaldırılsın mı?')){ try{ localStorage.removeItem('aksLogo'); }catch(e){} applyLogo(); }
-  }else{
-    $('#logoFile').click();
-  }
-});
-$('#logoFile').addEventListener('change', e => {
-  const f = e.target.files && e.target.files[0];
-  e.target.value = '';
-  if(!f) return;
-  const rd = new FileReader();
-  rd.onload = () => {
-    const im = new Image();
-    im.onload = () => {
-      try{
-        const max = 420;
-        const sc = Math.min(1, max / (im.width || max));
-        const cv = document.createElement('canvas');
-        cv.width = Math.max(1, Math.round((im.width || max) * sc));
-        cv.height = Math.max(1, Math.round((im.height || max) * sc));
-        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
-        localStorage.setItem('aksLogo', cv.toDataURL('image/jpeg', 0.85));
-        applyLogo();
-      }catch(err){
-        alert('Logo kaydedilemedi: ' + err);
-      }
-    };
-    im.onerror = () => alert('Dosya bir görüntü olarak okunamadı');
-    im.src = rd.result;
-  };
-  rd.readAsDataURL(f);
 });
 
 /* ===================== RENDER ===================== */
