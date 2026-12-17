@@ -597,15 +597,26 @@ async function submitData(line){
       /* Yanıt okunamadı ama istek gitti: iPhone/Safari'de sık görülür */
       st.textContent = '✓ Gönderildi (yanıt doğrulanamadı)';
     }catch(err){
-      /* Ağ hatası: istek hiç çıkmamış olabilir → iOS için sessiz tekrar */
+      /* iOS/Safari: önce sendBeacon (en güvenilir), olmazsa yönlendirmesiz fetch */
+      let iletildi = false;
       try{
-        await fetch(GOOGLE_SCRIPT_URL, {
-          method:'POST', mode:'no-cors',
-          headers:{'Content-Type':'text/plain;charset=utf-8'},
-          body: govde
-        });
-        st.textContent = '✓ Gönderildi (yanıt doğrulanamadı)';
-      }catch(err2){
+        if(navigator.sendBeacon){
+          iletildi = navigator.sendBeacon(GOOGLE_SCRIPT_URL, new Blob([govde], {type:'text/plain;charset=utf-8'}));
+        }
+      }catch(e){}
+      if(!iletildi){
+        try{
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method:'POST', redirect:'manual',
+            headers:{'Content-Type':'text/plain;charset=utf-8'},
+            body: govde
+          });
+          iletildi = true;
+        }catch(e2){}
+      }
+      if(iletildi){
+        st.textContent = '✓ Gönderildi (onay alınamadı)';
+      }else{
         st.classList.add('err');
         st.textContent = '⚠ Yanıt okunamadı — Google Tablosunu kontrol edin';
       }
