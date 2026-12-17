@@ -583,19 +583,32 @@ async function submitData(line){
   st.textContent = 'Gönderiliyor...';
 
   if(GOOGLE_SCRIPT_URL){
+    const govde = JSON.stringify({ satir:line, sinav:examLabel(), tarih:new Date().toLocaleString('tr-TR') });
     try{
       const r = await fetch(GOOGLE_SCRIPT_URL, {
         method:'POST',
         headers:{'Content-Type':'text/plain;charset=utf-8'},
-        body: JSON.stringify({ satir:line, sinav:examLabel(), tarih:new Date().toLocaleString('tr-TR') })
+        body: govde
       });
-      const j = await r.json();
+      let j = null;
+      try{ j = await r.json(); }catch(e){ j = null; }
       if(j && j.ok){ st.textContent = '✓ Veri Google Tablosuna işlendi (A: zaman, B: öğrenci)'; return; }
-      st.classList.add('err');
-      st.textContent = '⚠ Tablo hatası: ' + ((j && j.hata) || 'bilinmiyor');
+      if(j && j.hata){ st.classList.add('err'); st.textContent = '⚠ Tablo hatası: ' + j.hata; return; }
+      /* Yanıt okunamadı ama istek gitti: iPhone/Safari'de sık görülür */
+      st.textContent = '✓ Gönderildi (yanıt doğrulanamadı)';
     }catch(err){
-      st.classList.add('err');
-      st.textContent = '⚠ Yanıt okunamadı — Google Tablosunu kontrol edin';
+      /* Ağ hatası: istek hiç çıkmamış olabilir → iOS için sessiz tekrar */
+      try{
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method:'POST', mode:'no-cors',
+          headers:{'Content-Type':'text/plain;charset=utf-8'},
+          body: govde
+        });
+        st.textContent = '✓ Gönderildi (yanıt doğrulanamadı)';
+      }catch(err2){
+        st.classList.add('err');
+        st.textContent = '⚠ Yanıt okunamadı — Google Tablosunu kontrol edin';
+      }
     }
     return;
   }
@@ -635,8 +648,9 @@ $('#dlBtn').addEventListener('click', () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = fname;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+  document.body.appendChild(a); a.click();
+  /* iOS/Safari: link hemen silinirse indirme iptal olabilir → gecikmeli temizle */
+  setTimeout(()=>{ a.remove(); URL.revokeObjectURL(a.href); }, 3000);
   submitData(line);
 });
 
